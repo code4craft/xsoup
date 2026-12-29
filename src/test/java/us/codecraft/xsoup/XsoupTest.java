@@ -3,6 +3,7 @@ package us.codecraft.xsoup;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
+import org.jsoup.select.Selector;
 import org.junit.Test;
 import us.codecraft.xsoup.xevaluator.XPathParser;
 
@@ -212,6 +213,16 @@ public class XsoupTest {
 
         result = Xsoup.select(document, "//a/regex('@href','.*(gi\\w+ub).*',1").get();
         assertThat(result).isEqualTo("github");
+    }
+
+    @Test(expected = Selector.SelectorParseException.class)
+    public void testContainsRejectsNestedQuery() {
+        XPathParser.parse("//tr[contains(td[1]/text(), 'something')]/td[2]/text()");
+    }
+
+    @Test(expected = Selector.SelectorParseException.class)
+    public void testContainsRejectsMissingArguments() {
+        XPathParser.parse("//tr[contains()]");
     }
 
     @Test
