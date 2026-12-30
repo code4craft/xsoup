@@ -237,13 +237,13 @@ public class XPathParser {
                 String paramString = predicatesQueue.chompBalanced('(', ')');
                 List<String> params = XTokenQueue.trimQuotes(XTokenQueue.parseFuncionParams(paramString));
 
-                if (params.get(0).startsWith("@")) {
-                    params.set(0, params.get(0).substring(1));
-                    return entry.getValue().call(params.toArray(new String[0]));
+                if (params.isEmpty() || !params.get(0).startsWith("@") || params.get(0).length() == 1) {
+                    throw new Selector.SelectorParseException(
+                            "Could not parse query '%s': %s requires an attribute as its first argument",
+                            query, entry.getKey());
                 }
-                else {
-                    return null;
-                }
+                params.set(0, params.get(0).substring(1));
+                return entry.getValue().call(params.toArray(new String[0]));
             }
         }
 
